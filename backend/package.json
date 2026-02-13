@@ -1,0 +1,25 @@
+{
+    "name": "facelocking-backend",
+    "version": "1.0.0",
+    "description": "Backend API Service for Face-Locked Servo System - Phase 1",
+    "main": "server.js",
+    "scripts": {
+        "start": "node server.js",
+        "dev": "nodemon server.js"
+    },
+    "keywords": [
+        "mqtt",
+        "websocket",
+        "face-tracking",
+        "distributed-systems"
+    ],
+    "author": "Your Team",
+    "license": "MIT",
+    "dependencies": {
+        "mqtt": "^4.3.7",
+        "ws": "^8.13.0"
+    },
+    "devDependencies": {
+        "nodemon": "^2.0.22"
+    }
+}

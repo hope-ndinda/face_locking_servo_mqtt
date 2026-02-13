@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face-Locking Dashboard - Phase 1</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.9em;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .status-section {
+            margin-bottom: 30px;
+        }
+
+        .status-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .status-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transform: translateX(5px);
+        }
+
+        .status-label {
+            font-size: 0.85em;
+            color: #6c757d;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-value {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #212529;
+        }
+
+        .connection-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .connection-status.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .connection-status.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .connection-status.connecting {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.green {
+            background: #28a745;
+        }
+
+        .status-dot.red {
+            background: #dc3545;
+        }
+
+        .status-dot.yellow {
+            background: #ffc107;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .movement-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            margin: 20px 0;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .movement-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .movement-text {
+            font-size: 2em;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .movement-subtext {
+            font-size: 1em;
+            opacity: 0.8;
+        }
+
+        .activity-log {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .activity-log h3 {
+            margin-bottom: 15px;
+            color: #495057;
+        }
+
+        .log-entry {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 6px;
+            font-size: 0.9em;
+            border-left: 3px solid #667eea;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .log-time {
+            color: #6c757d;
+            font-size: 0.85em;
+            margin-right: 10px;
+        }
+
+        .log-message {
+            color: #212529;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+
+        .config-display {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Face-Locking Dashboard</h1>
+            <p>Phase 1: Open-Loop Actuation System</p>
+            <p id="team-id">Team ID: Loading...</p>
+        </div>
+
+        <div class="content">
+            <!-- Connection Status -->
+            <div class="status-section">
+                <div class="status-card">
+                    <div class="status-label">Connection Status</div>
+                    <div id="connection-status" class="connection-status connecting">
+                        <span class="status-dot yellow"></span>
+                        <span>Connecting...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Current Movement Display -->
+            <div class="movement-display" id="movement-display">
+                <div class="movement-icon" id="movement-icon">⏹️</div>
+                <div class="movement-text" id="movement-text">Waiting for data...</div>
+                <div class="movement-subtext" id="movement-subtext">System initializing</div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-messages">0</div>
+                    <div class="stat-label">Total Messages</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="last-update">--:--:--</div>
+                    <div class="stat-label">Last Update</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="uptime">0s</div>
+                    <div class="stat-label">Uptime</div>
+                </div>
+            </div>
+
+            <!-- Tracking Info -->
+            <div class="status-section">
+                <div class="status-card">
+                    <div class="status-label">Face Position (X)</div>
+                    <div class="status-value" id="face-x">--</div>
+                </div>
+                <div class="status-card">
+                    <div class="status-label">Confidence</div>
+                    <div class="status-value" id="confidence">--</div>
+                </div>
+            </div>
+
+            <!-- Activity Log -->
+            <div class="activity-log">
+                <h3>📋 Activity Log</h3>
+                <div id="log-container"></div>
+            </div>
+
+            <!-- Configuration -->
+            <div class="config-display" id="config-display">
+                WebSocket URL: Not connected
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Distributed Vision-Control System | Real-time updates via WebSocket</p>
+            <p>⚡ No polling • 🔄 Live data stream • 🚀 MQTT → WebSocket bridge</p>
+        </div>
+    </div>
+
+    <script>
+        // ==================== CONFIGURATION ====================
+        const WS_URL = 'ws:////157.173.101.159:9002';  
+
+        // ==================== STATE ====================
+        let ws = null;
+        let messageCount = 0;
+        let startTime = Date.now();
+        let reconnectAttempts = 0;
+        const maxReconnectAttempts = 10;
+        const reconnectDelay = 3000;
+
+        const movementIcons = {
+            'MOVE_LEFT': '⬅️',
+            'MOVE_RIGHT': '➡️',
+            'CENTERED': '🎯',
+            'NO_FACE': '❌'
+        };
+
+        const movementColors = {
+            'MOVE_LEFT': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+            'MOVE_RIGHT': 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+            'CENTERED': 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+            'NO_FACE': 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)'
+        };
+
+        // ==================== WEBSOCKET FUNCTIONS ====================
+
+        function connect() {
+            console.log('Attempting to connect to WebSocket...');
+            updateConnectionStatus('connecting');
+
+            ws = new WebSocket(WS_URL);
+
+            ws.onopen = () => {
+                console.log('✓ WebSocket connected');
+                updateConnectionStatus('connected');
+                reconnectAttempts = 0;
+                addLog('Connected to backend server', 'success');
+                document.getElementById('config-display').textContent = `WebSocket URL: ${WS_URL}`;
+            };
+
+            ws.onmessage = (event) => {
+                try {
+                    const message = JSON.parse(event.data);
+                    handleMessage(message);
+                } catch (err) {
+                    console.error('Error parsing message:', err);
+                }
+            };
+
+            ws.onerror = (error) => {
+                console.error('WebSocket error:', error);
+                addLog('Connection error occurred', 'error');
+            };
+
+            ws.onclose = () => {
+                console.log('WebSocket disconnected');
+                updateConnectionStatus('disconnected');
+                addLog('Disconnected from server', 'warning');
+
+                // Attempt reconnection
+                if (reconnectAttempts < maxReconnectAttempts) {
+                    reconnectAttempts++;
+                    addLog(`Reconnecting in ${reconnectDelay / 1000}s (attempt ${reconnectAttempts}/${maxReconnectAttempts})`, 'info');
+                    setTimeout(connect, reconnectDelay);
+                } else {
+                    addLog('Max reconnection attempts reached', 'error');
+                }
+            };
+        }
+
+        function handleMessage(message) {
+            messageCount++;
+            document.getElementById('total-messages').textContent = messageCount;
+
+            if (message.type === 'welcome') {
+                addLog(`Welcome message: ${message.message}`, 'info');
+                document.getElementById('team-id').textContent = `Team ID: ${message.team_id}`;
+            } else if (message.topic && message.topic.includes('movement')) {
+                handleMovementMessage(message.data);
+            } else if (message.topic && message.topic.includes('heartbeat')) {
+                handleHeartbeatMessage(message.data);
+            }
+        }
+
+        function handleMovementMessage(data) {
+            const status = data.status || 'UNKNOWN';
+            const confidence = data.confidence || 0;
+            const face_x = data.face_x;
+
+            // Update movement display
+            const icon = movementIcons[status] || '❓';
+            const color = movementColors[status] || 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+
+            document.getElementById('movement-icon').textContent = icon;
+            document.getElementById('movement-text').textContent = status.replace('_', ' ');
+            document.getElementById('movement-subtext').textContent = `Confidence: ${(confidence * 100).toFixed(0)}%`;
+            document.getElementById('movement-display').style.background = color;
+
+            // Update tracking info
+            document.getElementById('face-x').textContent = face_x !== null && face_x !== undefined ? `${face_x} px` : '--';
+            document.getElementById('confidence').textContent = `${(confidence * 100).toFixed(0)}%`;
+
+            // Update last update time
+            const now = new Date();
+            document.getElementById('last-update').textContent = now.toLocaleTimeString();
+
+            // Add to log
+            addLog(`Movement: ${status} (x: ${face_x || 'N/A'})`, 'movement');
+        }
+
+        function handleHeartbeatMessage(data) {
+            addLog(`Heartbeat from ${data.node}`, 'heartbeat');
+        }
+
+        function updateConnectionStatus(status) {
+            const statusEl = document.getElementById('connection-status');
+            statusEl.className = `connection-status ${status}`;
+
+            const dot = statusEl.querySelector('.status-dot');
+            const text = statusEl.querySelector('span:last-child');
+
+            if (status === 'connected') {
+                dot.className = 'status-dot green';
+                text.textContent = 'Connected';
+            } else if (status === 'disconnected') {
+                dot.className = 'status-dot red';
+                text.textContent = 'Disconnected';
+            } else {
+                dot.className = 'status-dot yellow';
+                text.textContent = 'Connecting...';
+            }
+        }
+
+        function addLog(message, type = 'info') {
+            const logContainer = document.getElementById('log-container');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+
+            const time = new Date().toLocaleTimeString();
+            const typeEmoji = {
+                'success': '✅',
+                'error': '❌',
+                'warning': '⚠️',
+                'info': 'ℹ️',
+                'movement': '🎯',
+                'heartbeat': '♥️'
+            };
+
+            entry.innerHTML = `
+                <span class="log-time">[${time}]</span>
+                <span class="log-message">${typeEmoji[type] || 'ℹ️'} ${message}</span>
+            `;
+
+            logContainer.insertBefore(entry, logContainer.firstChild);
+
+            // Keep only last 50 entries
+            while (logContainer.children.length > 50) {
+                logContainer.removeChild(logContainer.lastChild);
+            }
+        }
+
+        // ==================== UPTIME COUNTER ====================
+
+        function updateUptime() {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const hours = Math.floor(elapsed / 3600);
+            const minutes = Math.floor((elapsed % 3600) / 60);
+            const seconds = elapsed % 60;
+
+            let uptimeStr = '';
+            if (hours > 0) uptimeStr += `${hours}h `;
+            if (minutes > 0 || hours > 0) uptimeStr += `${minutes}m `;
+            uptimeStr += `${seconds}s`;
+
+            document.getElementById('uptime').textContent = uptimeStr;
+        }
+
+        // ==================== INITIALIZATION ====================
+
+        window.addEventListener('load', () => {
+            addLog('Dashboard initialized', 'info');
+            connect();
+            setInterval(updateUptime, 1000);
+        });
+
+        // Prevent reconnection when page is unloading
+        window.addEventListener('beforeunload', () => {
+            if (ws) {
+                ws.close();
+            }
+        });
+    </script>
+</body>
+
+</html>
